@@ -1,8 +1,12 @@
+package ru.vsu.analyzer;
+import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Component
 public class LogFilter {
     public LocalDateTime from;
     public LocalDateTime to;
@@ -20,5 +24,12 @@ public class LogFilter {
         if (!ascending) comparator = comparator.reversed();
 
         return stream.sorted(comparator).collect(Collectors.toList());
+    }
+
+    public void reset() {
+        this.from = null;
+        this.to = null;
+        this.levels.clear();
+        this.ascending = true;
     }
 }

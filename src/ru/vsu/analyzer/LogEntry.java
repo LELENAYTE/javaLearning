@@ -1,3 +1,4 @@
+package ru.vsu.analyzer;
 import java.time.LocalDateTime;
 
 public class LogEntry {

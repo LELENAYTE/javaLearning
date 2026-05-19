@@ -1,9 +1,13 @@
+package ru.vsu.analyzer;
+import org.springframework.stereotype.Service;
+
 import java.io.*;
-import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Service
 public class LogAnalytics {
+
     public void createReport(List<LogEntry> logs, String fileName) throws IOException {
         try (PrintWriter writer = new PrintWriter(new FileWriter(fileName))) {
             writer.println("1. Общее количество логов: " + logs.size());

@@ -1,19 +1,22 @@
+package ru.vsu.analyzer;
+import org.springframework.stereotype.Service;
+
 import java.io.*;
 import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+@Service
 public class LogParser {
-    private static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
-            .appendPattern("yyyy-MM-dd HH:mm:ss")
-            .optionalStart()
-            .appendFraction(java.time.temporal.ChronoField.MILLI_OF_SECOND, 1, 3, true)
-            .optionalEnd()
-            .toFormatter();
+
+    private final DateTimeFormatter formatter;
+
+    public LogParser(DateTimeFormatter formatter) {
+        this.formatter = formatter;
+    }
 
     public List<LogEntry> parse(String path) throws IOException {
         if (path.endsWith(".zip")) {
@@ -59,7 +62,7 @@ public class LogParser {
             String[] parts = line.split("\\s+", 4);
             if (parts.length < 4) return Optional.empty();
 
-            LocalDateTime dt = LocalDateTime.parse(parts[0] + " " + parts[1], FORMATTER);
+            LocalDateTime dt = LocalDateTime.parse(parts[0] + " " + parts[1], formatter);
             LogLevel level = LogLevel.valueOf(parts[2].toUpperCase());
             String message = parts[3];
 

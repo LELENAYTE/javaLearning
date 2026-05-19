@@ -1,27 +1,36 @@
+package ru.vsu.analyzer;
+import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.List;
 import java.util.Scanner;
 
-public class Main {
-    private static final DateTimeFormatter DT_FORMATTER = new DateTimeFormatterBuilder()
-            .appendPattern("yyyy-MM-dd HH:mm:ss")
-            .optionalStart()
-            .appendFraction(java.time.temporal.ChronoField.MILLI_OF_SECOND, 1, 3, true)
-            .optionalEnd()
-            .toFormatter();
+@Component
+public class AtmConsole {
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        LogParser parser = new LogParser();
-        LogAnalytics analytics = new LogAnalytics();
-        LogFilter filter = new LogFilter();
+    private final LogParser parser;
+    private final LogAnalytics analytics;
+    private final LogFilter filter;
+    private final Scanner scanner;
+    private final DateTimeFormatter dtFormatter;
 
+    private List<LogEntry> allLogs;
+
+    public AtmConsole(LogParser parser, LogAnalytics analytics, LogFilter filter,
+                      Scanner scanner, DateTimeFormatter dtFormatter) {
+        this.parser = parser;
+        this.analytics = analytics;
+        this.filter = filter;
+        this.scanner = scanner;
+        this.dtFormatter = dtFormatter;
+    }
+
+    public void start() {
         try {
             System.out.print("Введите путь к файлу или ZIP: ");
-            String path = sc.nextLine();
-            List<LogEntry> allLogs = parser.parse(path);
+            String path = scanner.nextLine();
+            allLogs = parser.parse(path);
 
             if (allLogs.isEmpty()) {
                 System.out.println("Логи не найдены.");
@@ -41,18 +50,18 @@ public class Main {
                 System.out.println("5. Сбросить фильтры");
                 System.out.println("0. Выход");
                 System.out.print("Выбор: ");
-                String choice = sc.nextLine();
+                String choice = scanner.nextLine();
 
                 if (choice.equals("1")) {
                     System.out.print("От (yyyy-MM-dd HH:mm:ss): ");
-                    String fromStr = sc.nextLine();
-                    if (!fromStr.isEmpty()) filter.from = LocalDateTime.parse(fromStr, DT_FORMATTER);
+                    String fromStr = scanner.nextLine();
+                    if (!fromStr.isEmpty()) filter.from = LocalDateTime.parse(fromStr, dtFormatter);
                     System.out.print("До (yyyy-MM-dd HH:mm:ss): ");
-                    String toStr = sc.nextLine();
-                    if (!toStr.isEmpty()) filter.to = LocalDateTime.parse(toStr, DT_FORMATTER);
+                    String toStr = scanner.nextLine();
+                    if (!toStr.isEmpty()) filter.to = LocalDateTime.parse(toStr, dtFormatter);
                 } else if (choice.equals("2")) {
-                    System.out.print("Введите уровни (INFO, ERROR, WARN, DEBUG): ");
-                    String[] input = sc.nextLine().split(",");
+                    System.out.print("Введите уровни (INFO, ERROR, WARN, DEBUG, TRACE): ");
+                    String[] input = scanner.nextLine().split(",");
                     filter.levels.clear();
                     for (String s : input) {
                         try {
@@ -61,13 +70,13 @@ public class Main {
                     }
                 } else if (choice.equals("3")) {
                     System.out.print("Порядок (ASC/DESC): ");
-                    filter.ascending = sc.nextLine().equalsIgnoreCase("ASC");
+                    filter.ascending = scanner.nextLine().equalsIgnoreCase("ASC");
                 } else if (choice.equals("4")) {
                     List<LogEntry> filtered = filter.apply(allLogs);
                     if (filtered.isEmpty()) System.out.println("Ничего не найдено.");
                     else filtered.forEach(System.out::println);
                 } else if (choice.equals("5")) {
-                    filter = new LogFilter();
+                    filter.reset();
                     System.out.println("Фильтры сброшены.");
                 } else if (choice.equals("0")) break;
             }
