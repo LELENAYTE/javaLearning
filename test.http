@@ -1,0 +1,16 @@
+### 1. Регистрация нового пользователя
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{
+  "login": "artem",
+  "password": "12345"
+}
+
+### 2. Создание дебетового счета для пользователя с id=1
+POST http://localhost:8080/users/1/accounts
+Content-Type: application/json
+
+{
+  "type": "DEBIT"
+}
